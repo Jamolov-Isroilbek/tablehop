@@ -10,9 +10,10 @@ rarely touch.
 | ★ `index.html` | The one HTML page of the app. It has an empty `<div id="app">` and loads `src/main.ts`. Also sets the tab title and the search-engine description. |
 | ★ `src/main.ts` | The start point. Creates the Vue app from `App.vue`, loads the styles, and puts the app into `<div id="app">`. |
 | ★ `src/App.vue` | The root component: the top of the tree of components. Right now it just shows the home page. |
-| ★ `src/pages/HomePage.vue` | The home page. For now a title and the test voice table. |
-| ★ `src/components/VoiceTable.vue` | The voice table UI (see [voice.md](voice.md)). |
-| ★ `src/voice/useVoiceRoom.ts` | Voice logic, used by `VoiceTable.vue` (see [voice.md](voice.md)). |
+| ★ `src/pages/HomePage.vue` | The main screen. Holds the state (see [layout.md](layout.md)). |
+| ★ `src/components/*.vue` | The pieces of the screen: left column, table grid, table card, start dialog (see [layout.md](layout.md)). |
+| `src/data/fakeTables.ts` | Pretend tables until live tables exist. |
+| ★ `src/voice/useVoiceRoom.ts` | Voice logic, used by `HomePage.vue` (see [voice.md](voice.md)). |
 
 ## Server code
 

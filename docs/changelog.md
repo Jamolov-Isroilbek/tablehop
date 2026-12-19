@@ -2,6 +2,11 @@
 
 Newest first. One entry per merged PR.
 
+## Page layout (fake tables, real voice)
+- Left column "your table", grid of all tables, "Start a table" dialog, as in the prototype.
+- Sitting at a table joins that table's voice room; Switch, Leave, Delete my table.
+- Colours from the prototype as CSS variables; system fonts (no Google Fonts).
+
 ## Voice on one test table
 - `api/token.ts` creates voice tickets (works locally and on Vercel).
 - Test voice table on the home page: join, talking ring, mute, leave.
