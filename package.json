@@ -5,14 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:phone": "vite --host --mode phone",
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "livekit-client": "^2.26.3",
+    "livekit-server-sdk": "^2.21.0",
     "vue": "^3.5.47"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/tsconfig": "^0.9.1",
     "typescript": "~6.0.3",
