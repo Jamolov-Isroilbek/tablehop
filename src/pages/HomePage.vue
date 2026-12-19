@@ -1,6 +1,30 @@
 <template>
-  <main class="flex min-h-screen flex-col items-center justify-center gap-4 p-8">
-    <h1 class="text-3xl font-semibold">Tablehop</h1>
-    <p class="text-zinc-600">Voice tables for web games. Work in progress.</p>
+  <main class="home">
+    <h1 class="title">Tablehop</h1>
+    <p class="subtitle">Voice tables for web games. Work in progress.</p>
   </main>
 </template>
+
+<style scoped>
+/* "scoped": these rules only apply inside this component. */
+.home {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-8);
+}
+
+.title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-muted);
+}
+</style>

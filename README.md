@@ -7,7 +7,8 @@ voice window stays on top.
 
 ## Stack
 
-- Vue 3 + Vite + TypeScript + Tailwind, hosted on Vercel
+- Vue 3 + Vite + TypeScript, hosted on Vercel
+- Plain CSS, scoped per component
 - Vercel serverless function for voice tokens (added later)
 - LiveKit Cloud for voice (added later)
 
