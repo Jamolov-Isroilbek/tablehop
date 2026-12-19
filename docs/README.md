@@ -1,0 +1,15 @@
+# Tablehop docs
+
+Plain-language notes on how the app is built. Every pull request that changes
+how something works also updates the doc for that topic, so this folder always
+matches the code.
+
+| Doc | What it covers |
+| --- | --- |
+| [stack.md](stack.md) | Which tools we use and why |
+| [project-structure.md](project-structure.md) | Every file and folder in the repo, and what it does |
+| [workflow.md](workflow.md) | How we work: branches, pull requests, issues, commands |
+| [changelog.md](changelog.md) | One short entry per merged pull request |
+
+New topics (voice, tables, moderation, legal pages…) get their own file when
+we build them.
