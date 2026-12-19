@@ -20,6 +20,12 @@ const status = computed(() => {
   if (isFull.value) return 'Full'
   return freeSeats.value === 1 ? '1 seat free' : `${freeSeats.value} seats free`
 })
+// "Mira" → "MI", "Quiet Otter" → "QO"
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/)
+  return (parts.length > 1 ? parts[0]![0]! + parts[1]![0]! : name.slice(0, 2)).toUpperCase()
+}
+
 const buttonLabel = computed(() => {
   if (props.isHere) return 'Seated'
   if (isFull.value) return 'Full'
@@ -41,7 +47,8 @@ const buttonLabel = computed(() => {
         class="seat"
         :title="name"
         :style="{ background: personColors[i % personColors.length] }"
-      />
+        >{{ initials(name) }}</span
+      >
       <span v-for="n in freeSeats" :key="`free-${n}`" class="seat free" />
     </div>
 
@@ -54,10 +61,11 @@ const buttonLabel = computed(() => {
 
 <style scoped>
 .card {
+  min-height: 200px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
+  gap: var(--space-4);
+  padding: 20px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 16px;
@@ -76,14 +84,18 @@ const buttonLabel = computed(() => {
   gap: var(--space-2);
 }
 
+.bottom {
+  margin-top: auto; /* push to the bottom of the card */
+}
+
 .game {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 600;
 }
 
 .vibe,
 .status {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-muted);
 }
 
@@ -94,13 +106,20 @@ const buttonLabel = computed(() => {
 
 .seats {
   display: flex;
-  gap: 5px;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
+/* round avatars with initials, like the earlier lobby prototype */
 .seat {
-  width: 22px;
-  height: 22px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .seat.free {
@@ -108,13 +127,13 @@ const buttonLabel = computed(() => {
 }
 
 .sit {
-  height: 36px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 18px;
   border: 0;
   border-radius: 10px;
   background: var(--color-primary);
   color: white;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
 }
 

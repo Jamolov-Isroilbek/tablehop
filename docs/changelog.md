@@ -3,7 +3,7 @@
 Newest first. One entry per merged PR.
 
 ## Page layout (fake tables, real voice)
-- Left column "your table", grid of all tables, "Start a table" dialog, as in the prototype.
+- Left column "your table", grid of all tables (big cards with initials + a "Start a new table" tile), "Start a table" dialog, as in the prototypes.
 - Sitting at a table joins that table's voice room; Switch, Leave, Delete my table.
 - Colours from the prototype as CSS variables; system fonts (no Google Fonts).
 

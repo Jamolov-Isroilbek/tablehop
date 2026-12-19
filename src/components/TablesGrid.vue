@@ -26,6 +26,11 @@ const emit = defineEmits<{ sit: [tableId: string]; create: [] }>()
         :is-seated-elsewhere="currentTableId !== null && t.id !== currentTableId"
         @sit="emit('sit', t.id)"
       />
+      <!-- Always one more tile: invites people to start their own table. -->
+      <div class="new-tile">
+        <button class="new-btn" @click="emit('create')">Start a new table</button>
+        <span class="new-text">Pick any game, others can join</span>
+      </div>
     </div>
   </section>
 </template>
@@ -69,10 +74,37 @@ const emit = defineEmits<{ sit: [tableId: string]; create: [] }>()
   font-weight: 600;
 }
 
-/* As many columns as fit, each at least 240px wide. */
+/* As many columns as fit, each at least 280px wide. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.new-tile {
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 2px dashed #cfccc5;
+  border-radius: 16px;
+}
+
+.new-btn {
+  height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-text);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.new-text {
+  font-size: 14px;
+  color: var(--color-muted);
 }
 </style>

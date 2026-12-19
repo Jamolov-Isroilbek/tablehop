@@ -21,8 +21,8 @@ On narrow screens (under 760px) the left column moves on top.
 | --- | --- |
 | `src/pages/HomePage.vue` | The whole screen. Holds the state: which table I'm at, which table I started, whether the dialog is open. |
 | `src/components/YourTablePanel.vue` | Left column. Not seated: "Start a table". Seated: game, Join game (not working yet, #10), real voice people, Mute, Leave, Delete my table (if I started it). |
-| `src/components/TablesGrid.vue` | Main area: heading, "+ Start a table", grid of cards. |
-| `src/components/TableCard.vue` | One table: game, vibe, seat dots, Sit down / Switch / Seated / Full. |
+| `src/components/TablesGrid.vue` | Main area: heading, "+ Start a table", grid of cards, and a dashed "Start a new table" tile at the end. |
+| `src/components/TableCard.vue` | One table: game, vibe, avatars with initials + empty seats, Sit down / Switch / Seated / Full. |
 | `src/components/StartTableDialog.vue` | Pop-up to pick a game or paste a link. Closes with ×, Esc, or a click outside. |
 | `src/data/fakeTables.ts` | Pretend tables and game choices, until live tables (#6). |
 
