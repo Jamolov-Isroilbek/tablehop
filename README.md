@@ -11,6 +11,10 @@ voice window stays on top.
 - Vercel serverless function for voice tokens (added later)
 - LiveKit Cloud for voice (added later)
 
+## Docs
+
+See [docs/](docs/README.md) for how everything works.
+
 ## Run locally
 
 ```bash
