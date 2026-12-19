@@ -1,7 +1,12 @@
+<script setup lang="ts">
+import VoiceTable from '../components/VoiceTable.vue'
+</script>
+
 <template>
   <main class="home">
     <h1 class="title">Tablehop</h1>
     <p class="subtitle">Voice tables for web games. Work in progress.</p>
+    <VoiceTable />
   </main>
 </template>
 

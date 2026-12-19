@@ -19,7 +19,8 @@ See [docs/](docs/README.md) for how everything works.
 ## Run locally
 
 ```bash
-npm install
+npm ci
+cp .env.example .env.local   # then fill in the LiveKit keys
 npm run dev
 ```
 
