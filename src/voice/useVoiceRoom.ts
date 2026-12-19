@@ -19,6 +19,8 @@ export function useVoiceRoom() {
   const status = ref<'idle' | 'connecting' | 'connected' | 'error'>('idle')
   const error = ref('')
   const muted = ref(false)
+  // Browsers (especially iPhone Safari) may block sound until the user taps.
+  const canPlayAudio = ref(true)
 
   // Rebuild the list of people from LiveKit's current state.
   function refresh() {
@@ -57,6 +59,7 @@ export function useVoiceRoom() {
         .on(RoomEvent.TrackMuted, refresh)
         .on(RoomEvent.TrackUnmuted, refresh)
         .on(RoomEvent.LocalTrackPublished, refresh)
+        .on(RoomEvent.AudioPlaybackStatusChanged, () => (canPlayAudio.value = r.canPlaybackAudio))
         .on(RoomEvent.Disconnected, () => {
           room.value = null
           status.value = 'idle'
@@ -64,6 +67,7 @@ export function useVoiceRoom() {
         })
       await r.connect(data.url, data.token)
       room.value = r
+      canPlayAudio.value = r.canPlaybackAudio
 
       // 3. Turn on my microphone (the browser asks for permission).
       await r.localParticipant.setMicrophoneEnabled(true)
@@ -75,6 +79,12 @@ export function useVoiceRoom() {
       error.value = (e as Error).message
       await room.value?.disconnect()
     }
+  }
+
+  // Called from a tap on "Enable sound": the tap lets the browser play audio.
+  async function enableAudio() {
+    await room.value?.startAudio()
+    canPlayAudio.value = room.value?.canPlaybackAudio ?? true
   }
 
   async function toggleMute() {
@@ -89,5 +99,5 @@ export function useVoiceRoom() {
     await room.value?.disconnect()
   }
 
-  return { people, status, error, muted, join, toggleMute, leave }
+  return { people, status, error, muted, canPlayAudio, join, enableAudio, toggleMute, leave }
 }

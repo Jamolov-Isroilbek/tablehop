@@ -4,7 +4,8 @@
 import { ref, onBeforeUnmount } from 'vue'
 import { useVoiceRoom } from '../voice/useVoiceRoom'
 
-const { people, status, error, muted, join, toggleMute, leave } = useVoiceRoom()
+const { people, status, error, muted, canPlayAudio, join, enableAudio, toggleMute, leave } =
+  useVoiceRoom()
 const myName = ref(`Guest ${Math.floor(Math.random() * 1000)}`)
 
 onBeforeUnmount(leave)
@@ -23,6 +24,9 @@ onBeforeUnmount(leave)
     <p v-if="error" class="error">{{ error }}</p>
 
     <template v-if="status === 'connected'">
+      <button v-if="!canPlayAudio" class="btn primary" @click="enableAudio">
+        Tap to enable sound
+      </button>
       <ul class="people">
         <li v-for="p in people" :key="p.id" class="person">
           <span class="avatar" :class="{ talking: p.isTalking }">{{ p.name.charAt(0) }}</span>
