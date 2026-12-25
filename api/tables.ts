@@ -1,10 +1,10 @@
 // Vercel function at /api/tables: the list of real tables.
 //   GET                      → all tables (game, who started it, who is seated)
-//   POST   { game, host }    → start a new table → { id, hostKey }
+//   POST   { game, host, link? } → start a new table → { id, hostKey }
 //   DELETE ?id=...&key=...   → delete a table (only whoever started it)
 //
-// A table is a LiveKit room. We keep no database: the game and the creator's
-// name are stored in the room's "metadata" (a small text note on the room),
+// A table is a LiveKit room. We keep no database: the game (or a pasted game
+// link) and the creator's name are stored in the room's "metadata" (a small text note on the room),
 // and LiveKit closes the room by itself shortly after the last person leaves.
 // Docs: https://docs.livekit.io/reference/other/roomservice-api/
 import { RoomServiceClient } from 'livekit-server-sdk'
@@ -18,7 +18,7 @@ const MAX_TABLES = 30 // simple safety limit while we have no usage cap (#13)
 
 const noStore = { headers: { 'Cache-Control': 'no-store' } }
 
-type TableNote = { game: string; host: string } // what we store in metadata
+type TableNote = { game: string; host: string; link?: string } // what we store in metadata
 
 function connect() {
   const { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL } = process.env
@@ -38,10 +38,24 @@ function hostKeyFor(tableId: string, secret: string) {
   return createHmac('sha256', secret).update(tableId).digest('hex').slice(0, 32)
 }
 
+// A pasted game link: must be https, at most 300 characters.
+// Returns the clean link and its short domain ("skribbl.io"), or null.
+function checkLink(input: unknown): { link: string; domain: string } | null {
+  if (typeof input !== 'string' || input.length > 300) return null
+  try {
+    const url = new URL(input)
+    if (url.protocol !== 'https:' || !url.hostname.includes('.')) return null
+    return { link: url.href, domain: url.hostname.replace(/^www\./, '') }
+  } catch {
+    return null
+  }
+}
+
 function readNote(metadata: string): TableNote | null {
   try {
     const note = JSON.parse(metadata)
-    return typeof note.game === 'string' && typeof note.host === 'string' ? note : null
+    if (typeof note.game !== 'string' || typeof note.host !== 'string') return null
+    return { game: note.game, host: note.host, link: typeof note.link === 'string' ? note.link : undefined }
   } catch {
     return null // rooms without our note are not shown
   }
@@ -62,6 +76,7 @@ export async function GET(): Promise<Response> {
         id: room.name,
         game: note.game,
         host: note.host,
+        link: note.link,
         people: people.map((p) => p.name || p.identity),
         maxSeats: room.maxParticipants || MAX_SEATS,
         createdAt: Number(room.creationTime),
@@ -77,11 +92,14 @@ export async function POST(request: Request): Promise<Response> {
   const lk = connect()
   if (!lk) return notConfigured()
 
-  const body = (await request.json().catch(() => ({}))) as { game?: unknown; host?: unknown }
-  const game = typeof body.game === 'string' ? body.game.trim() : ''
+  const body = (await request.json().catch(() => ({}))) as { game?: unknown; host?: unknown; link?: unknown }
   const host = typeof body.host === 'string' ? body.host.trim() : ''
-  if (!SAFE.test(game) || !SAFE.test(host)) {
-    return Response.json({ error: 'Invalid game or name' }, { status: 400 })
+  // With a pasted link, the game's name is the link's domain (we work it out
+  // ourselves rather than trusting the browser).
+  const pasted = body.link === undefined ? null : checkLink(body.link)
+  const game = pasted ? pasted.domain : typeof body.game === 'string' ? body.game.trim() : ''
+  if ((body.link !== undefined && !pasted) || (!pasted && !SAFE.test(game)) || !SAFE.test(host)) {
+    return Response.json({ error: 'Invalid game, link or name' }, { status: 400 })
   }
 
   const existing = (await lk.livekit.listRooms()).filter((r) => r.name.startsWith(PREFIX))
@@ -90,7 +108,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const id = PREFIX + randomUUID().slice(0, 8)
-  const note: TableNote = { game, host }
+  const note: TableNote = pasted ? { game, host, link: pasted.link } : { game, host }
   await lk.livekit.createRoom({
     name: id,
     metadata: JSON.stringify(note),

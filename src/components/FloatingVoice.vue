@@ -2,7 +2,7 @@
 // What the floating voice window shows: the game, who is talking, Mute,
 // "Open game" and "Back to tables". It lives in its own little window
 // (see useFloatingWindow.ts) but uses the same voice state as the main page.
-import { personColors } from '../data/games'
+import { colorFor, initials } from '../data/people'
 import type { useVoiceRoom } from '../voice/useVoiceRoom'
 
 defineProps<{
@@ -18,10 +18,8 @@ defineProps<{
     <p class="game">{{ game }}</p>
 
     <ul class="people">
-      <li v-for="(p, i) in voice.people.value" :key="p.id" class="person" :class="{ talking: p.isTalking }">
-        <span class="avatar" :style="{ background: personColors[i % personColors.length] }">{{
-          p.name.charAt(0)
-        }}</span>
+      <li v-for="p in voice.people.value" :key="p.id" class="person" :class="{ talking: p.isTalking }">
+        <span class="avatar" :style="{ background: colorFor(p.name) }">{{ initials(p.name) }}</span>
         <span class="name">{{ p.isMe ? 'You' : p.name }}</span>
         <span class="tag">{{ p.isMuted ? 'muted' : '' }}</span>
       </li>
@@ -81,7 +79,7 @@ defineProps<{
   place-items: center;
   border-radius: 50%;
   color: white;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
 }
 

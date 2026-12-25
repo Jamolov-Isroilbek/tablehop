@@ -1,4 +1,4 @@
-// Games offered in "Start a table", and colours for people's avatars.
+// Games offered in "Start a table", and how to find a table's game link.
 
 export type GameChoice = {
   name: string
@@ -16,10 +16,24 @@ export const gameChoices: GameChoice[] = [
   { name: 'Trivia', description: 'Quick quiz (PopSauce)', letter: 'T', color: '#8A6D1F', url: 'https://jklm.fun/' },
 ]
 
-// The game's website, or null if we don't know it (e.g. a pasted link, #14).
-export function gameUrl(gameName: string): string | null {
-  return gameChoices.find((g) => g.name === gameName)?.url ?? null
+// Where a table's "Open game" goes: the pasted link, or the listed game's website.
+export function gameUrl(table: { game: string; link?: string }): string | null {
+  return table.link ?? gameChoices.find((g) => g.name === table.game)?.url ?? null
 }
 
-// Colours for avatars and seat dots, picked by position.
-export const personColors = ['#2B59C3', '#B5532A', '#2F7A4F', '#6B4FA8', '#8A6D1F', '#A63D62']
+// "https://www.skribbl.io/?room=x" → "skribbl.io" (what we show for a pasted link).
+export function shortDomain(url: string): string {
+  return new URL(url).hostname.replace(/^www\./, '')
+}
+
+// What the user typed → a full https link, or null if it isn't one.
+// "skribbl.io" is accepted and becomes "https://skribbl.io".
+export function cleanLink(input: string): string | null {
+  const text = input.trim()
+  try {
+    const url = new URL(/^[a-z]+:\/\//i.test(text) ? text : `https://${text}`)
+    return url.protocol === 'https:' && url.hostname.includes('.') && text.length <= 300 ? url.href : null
+  } catch {
+    return null
+  }
+}

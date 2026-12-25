@@ -32,10 +32,9 @@ Source: [caniuse: Document Picture-in-Picture](https://caniuse.com/mdn-api_docum
 | --- | --- |
 | `src/voice/useFloatingWindow.ts` | Opens/closes the window, copies our CSS into it, shows a Vue component inside. |
 | `src/components/FloatingVoice.vue` | What the window shows. Uses the **same** voice connection as the main page, so Mute in either place is the same. |
-| `src/data/games.ts` | Each game's website (`url`). Links still to be double-checked in #14. |
+| `src/data/games.ts` | Each game's website (`url`), and `gameUrl()`: a table's pasted link, or its game's website. |
 | `src/pages/HomePage.vue` | `joinGame()`: window if supported, otherwise opens the game directly. Closes the window when you leave or switch tables. |
 
 ## Known limits
 
 - "Back to tables" asks the browser to show the Tablehop tab, but some browsers ignore that; then switch tabs by hand. The window closes either way.
-- Tables started with a pasted link have no game link yet (#14), so Join game is disabled there.
