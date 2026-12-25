@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // The main area: heading, "+ Start a table", and a grid of all tables.
 import TableCard from './TableCard.vue'
-import type { Table } from '../data/fakeTables'
+import type { Table } from '../tables/useTables'
 
-defineProps<{ tables: Table[]; currentTableId: string | null }>()
+defineProps<{ tables: Table[]; currentTableId: string | null; loading: boolean; error: string }>()
 const emit = defineEmits<{ sit: [tableId: string]; create: [] }>()
 </script>
 
@@ -12,7 +12,12 @@ const emit = defineEmits<{ sit: [tableId: string]; create: [] }>()
     <header class="head">
       <div>
         <h1 class="title">All tables</h1>
-        <p class="sub">{{ tables.length }} tables · each game is set by whoever started the table</p>
+        <p v-if="loading" class="sub">Loading tables…</p>
+        <p v-else class="sub">
+          {{ tables.length === 1 ? '1 table' : `${tables.length} tables` }} · each game is set by whoever started the
+          table
+        </p>
+        <p v-if="error" class="error">{{ error }}</p>
       </div>
       <button class="create" @click="emit('create')">+ Start a table</button>
     </header>
@@ -62,6 +67,12 @@ const emit = defineEmits<{ sit: [tableId: string]; create: [] }>()
   margin: 0;
   font-size: 14px;
   color: var(--color-muted);
+}
+
+.error {
+  margin: var(--space-1) 0 0;
+  font-size: 14px;
+  color: var(--color-red);
 }
 
 .create {

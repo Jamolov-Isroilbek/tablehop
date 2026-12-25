@@ -1,29 +1,49 @@
 <script setup lang="ts">
 // The main screen: "your table" on the left, all tables on the right.
-// Tables are fake for now (#6); voice is real: sitting at a table joins a
-// LiveKit room named after that table, so two people at the same table hear
-// each other.
-import { ref, computed, onBeforeUnmount } from 'vue'
+// Tables are real (useTables asks our server every few seconds) and so is
+// voice: sitting at a table joins that table's LiveKit room.
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import YourTablePanel from '../components/YourTablePanel.vue'
 import TablesGrid from '../components/TablesGrid.vue'
 import StartTableDialog from '../components/StartTableDialog.vue'
-import { fakeTables, type Table } from '../data/fakeTables'
+import { useTables } from '../tables/useTables'
 import { useVoiceRoom } from '../voice/useVoiceRoom'
 
 const voice = useVoiceRoom()
+const tablesApi = useTables()
 const myName = `Guest ${Math.floor(Math.random() * 1000)}` // real names: #5
 
-const tables = ref<Table[]>([...fakeTables])
 const currentTableId = ref<string | null>(null)
-const myTableId = ref<string | null>(null) // the table I started, if any
+// The table I started, with the key that lets me delete it. Only kept in
+// this page, so a reload forgets it (see bug #20).
+const myTable = ref<{ id: string; hostKey: string } | null>(null)
 const creating = ref(false)
+const actionError = ref('') // start/delete failed
 
-const currentTable = computed(() => tables.value.find((t) => t.id === currentTableId.value) ?? null)
+// The list we show. At my own table, use the live voice list (instant, and
+// marks me as "You") instead of the server list (up to 5 s old).
+const shownTables = computed(() =>
+  tablesApi.tables.value.map((t) =>
+    t.id === currentTableId.value && voice.status.value === 'connected'
+      ? { ...t, people: voice.people.value.map((p) => (p.isMe ? 'You' : p.name)) }
+      : t,
+  ),
+)
+const currentTable = computed(() => shownTables.value.find((t) => t.id === currentTableId.value) ?? null)
+
+// If my table is gone (deleted by its creator, or closed) and voice has
+// disconnected, I'm no longer seated.
+watch([tablesApi.tables, voice.status], () => {
+  const id = currentTableId.value
+  if (id && voice.status.value === 'idle' && !tablesApi.tables.value.some((t) => t.id === id)) {
+    currentTableId.value = null
+  }
+})
 
 async function sitDown(tableId: string) {
   await voice.leave() // leave the old table first (Switch)
   currentTableId.value = tableId
-  await voice.join(`table-${tableId}`, myName)
+  await voice.join(tableId, myName)
 }
 
 async function leaveTable() {
@@ -33,16 +53,25 @@ async function leaveTable() {
 
 async function startTable(game: string) {
   creating.value = false
-  const id = `mine-${Date.now()}`
-  tables.value.unshift({ id, game, vibe: 'New table', host: myName, people: [], maxSeats: 6 })
-  myTableId.value = id
-  await sitDown(id)
+  actionError.value = ''
+  try {
+    myTable.value = await tablesApi.create(game, myName)
+    await sitDown(myTable.value.id)
+  } catch (e) {
+    actionError.value = (e as Error).message
+  }
 }
 
 async function deleteMyTable() {
-  await leaveTable()
-  tables.value = tables.value.filter((t) => t.id !== myTableId.value)
-  myTableId.value = null
+  if (!myTable.value) return
+  actionError.value = ''
+  try {
+    await tablesApi.remove(myTable.value.id, myTable.value.hostKey) // also disconnects everyone
+    await leaveTable()
+    myTable.value = null
+  } catch (e) {
+    actionError.value = (e as Error).message
+  }
 }
 
 onBeforeUnmount(voice.leave)
@@ -54,7 +83,7 @@ onBeforeUnmount(voice.leave)
       class="side"
       :my-name="myName"
       :table="currentTable"
-      :is-host="currentTableId !== null && currentTableId === myTableId"
+      :is-host="currentTableId !== null && currentTableId === myTable?.id"
       :people="voice.people.value"
       :voice-status="voice.status.value"
       :voice-error="voice.error.value"
@@ -68,8 +97,10 @@ onBeforeUnmount(voice.leave)
     />
     <TablesGrid
       class="main"
-      :tables="tables"
+      :tables="shownTables"
       :current-table-id="currentTableId"
+      :loading="tablesApi.loading.value"
+      :error="actionError || tablesApi.error.value"
       @sit="sitDown"
       @create="creating = true"
     />

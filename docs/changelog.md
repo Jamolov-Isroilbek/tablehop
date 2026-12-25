@@ -2,6 +2,11 @@
 
 Newest first. One entry per merged PR.
 
+## Real tables
+- Tables are real now: "Start a table" creates one, everyone sees it within 5 s, and it disappears when empty or when its creator deletes it.
+- New `api/tables.ts` (list, start, delete) and `src/tables/useTables.ts`. No database: a table is a LiveKit room.
+- Removed the fake tables. The card shows who started the table instead of the fake "vibe".
+
 ## Page layout (fake tables, real voice)
 - Left column "your table", grid of all tables (big cards with initials + a "Start a new table" tile), "Start a table" dialog, as in the prototypes.
 - Sitting at a table joins that table's voice room; Switch, Leave, Delete my table.

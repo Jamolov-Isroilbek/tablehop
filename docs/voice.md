@@ -5,7 +5,7 @@ How people at a table hear each other.
 ## The flow
 
 ```
-1. Browser asks our server:    GET /api/token?room=table-t14&name=Bob
+1. Browser asks our server:    GET /api/token?room=table-3f9a1c2e&name=Bob
 2. Server (api/token.ts) signs a ticket with the LiveKit secret → { token, url }
 3. Browser connects to LiveKit Cloud with that ticket and turns on the mic
 4. LiveKit sends everyone's audio to everyone else in the same room
@@ -43,6 +43,6 @@ Three values from LiveKit Cloud → Settings → API Keys:
 
 ## Known limits (for now)
 
-- Each table is its own room, `table-<id>`. The tables themselves are still fake (#6).
+- Each table is its own room, named like `table-3f9a1c2e` (see [tables.md](tables.md)).
 - Anyone who finds `/api/token` can get a ticket. The monthly cap (#13) limits the damage.
 - `livekit-client` makes the app bundle ~180 kB (gzip). Fine for now.
