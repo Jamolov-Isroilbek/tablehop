@@ -2,6 +2,10 @@
 
 Newest first. One entry per merged PR.
 
+## Phones: game inside Tablehop, so voice keeps working
+- On phones (and Safari), Join game shows the game inside Tablehop with a thin voice bar (← Tables, who's talking, Mute), because phones pause the mic of background tabs.
+- Games that refuse this (Gartic Phone) still open in a new tab, with a warning.
+
 ## Pasted game links + avatars
 - A pasted game link is saved with the table; the table shows only its domain (e.g. **skribbl.io**) and Join game opens the full link. Only `https://` links.
 - Avatars show the same initials and colour everywhere (no more "YO" for You).

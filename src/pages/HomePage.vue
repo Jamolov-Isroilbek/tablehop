@@ -7,7 +7,8 @@ import YourTablePanel from '../components/YourTablePanel.vue'
 import TablesGrid from '../components/TablesGrid.vue'
 import StartTableDialog from '../components/StartTableDialog.vue'
 import FloatingVoice from '../components/FloatingVoice.vue'
-import { gameUrl } from '../data/games'
+import GameInPage from '../components/GameInPage.vue'
+import { gameUrl, canEmbed } from '../data/games'
 import { useTables } from '../tables/useTables'
 import { useVoiceRoom } from '../voice/useVoiceRoom'
 import { useFloatingWindow } from '../voice/useFloatingWindow'
@@ -22,6 +23,7 @@ const currentTableId = ref<string | null>(null)
 // this page, so a reload forgets it (see bug #20).
 const myTable = ref<{ id: string; hostKey: string } | null>(null)
 const creating = ref(false)
+const playingHere = ref(false) // the game is shown inside this page (phones)
 const actionError = ref('') // start/delete failed
 
 // The list we show. At my own table, use the live voice list (instant)
@@ -35,6 +37,7 @@ const shownTables = computed(() =>
 )
 const currentTable = computed(() => shownTables.value.find((t) => t.id === currentTableId.value) ?? null)
 const currentGameUrl = computed(() => (currentTable.value ? gameUrl(currentTable.value) : null))
+const currentCanEmbed = computed(() => (currentTable.value ? canEmbed(currentTable.value) : false))
 
 // If my table is gone (deleted by its creator, or closed) and voice has
 // disconnected, I'm no longer seated.
@@ -43,16 +46,20 @@ watch([tablesApi.tables, voice.status], () => {
   if (id && voice.status.value === 'idle' && !tablesApi.tables.value.some((t) => t.id === id)) {
     currentTableId.value = null
     floating.close()
+    playingHere.value = false
   }
 })
 
-// Join game, click 1. With a floating window: open it (its "Open game"
-// button is click 2). Without (Safari, phones): just open the game.
+// Join game. With a floating window (desktop Chrome/Firefox): open it, and
+// its "Open game" button opens the game (2 clicks). Without (phones, Safari):
+// show the game inside this page, so the mic keeps working; if the game
+// doesn't allow that, open it in a new tab (voice may pause on phones).
 async function joinGame() {
   const url = currentGameUrl.value
   if (!url || !currentTable.value) return
   if (!floating.supported) {
-    window.open(url, '_blank')
+    if (currentCanEmbed.value) playingHere.value = true
+    else window.open(url, '_blank')
     return
   }
   try {
@@ -72,6 +79,7 @@ async function joinGame() {
 
 async function sitDown(tableId: string) {
   floating.close() // a new table means a new game
+  playingHere.value = false
   await voice.leave() // leave the old table first (Switch)
   currentTableId.value = tableId
   await voice.join(tableId, myName)
@@ -79,6 +87,7 @@ async function sitDown(tableId: string) {
 
 async function leaveTable() {
   floating.close()
+  playingHere.value = false
   await voice.leave()
   currentTableId.value = null
 }
@@ -126,6 +135,7 @@ onBeforeUnmount(() => {
       :can-play-audio="voice.canPlayAudio.value"
       :game-url="currentGameUrl"
       :floating-supported="floating.supported"
+      :can-embed="currentCanEmbed"
       @create="creating = true"
       @toggle-mute="voice.toggleMute"
       @leave="leaveTable"
@@ -143,6 +153,15 @@ onBeforeUnmount(() => {
       @create="creating = true"
     />
     <StartTableDialog v-if="creating" @close="creating = false" @start="startTable" />
+    <GameInPage
+      v-if="playingHere && currentTable && currentGameUrl"
+      :game="currentTable.game"
+      :url="currentGameUrl"
+      :people="voice.people.value"
+      :muted="voice.muted.value"
+      @toggle-mute="voice.toggleMute"
+      @back="playingHere = false"
+    />
   </div>
 </template>
 

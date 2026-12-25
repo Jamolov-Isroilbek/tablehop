@@ -22,9 +22,22 @@ while the mic is on ("automatic picture-in-picture"). Not tested yet (needs Chro
 | Browser | What "Join game" does |
 | --- | --- |
 | Chrome / Edge 116+, Firefox 151+ (desktop) | Floating window, then Open game |
-| Safari, all phones | Just opens the game in a new tab; voice keeps running in the Tablehop tab |
+| Safari, all phones | Shows the game **inside Tablehop** (full screen, thin voice bar on top), if the game allows it. Otherwise opens it in a new tab |
 
 Source: [caniuse: Document Picture-in-Picture](https://caniuse.com/mdn-api_documentpictureinpicture)
+
+## Phones: the game inside our page
+
+Phone browsers pause or mute the microphone of a tab in the background
+(tested 2026-12-25 on Android/Brave: voice stopped once the game tab was in front).
+So on phones we never leave the page: the game is shown in an `<iframe>`
+(a page inside our page) under a voice bar with ← Tables, who's talking, and Mute.
+
+Only games whose website allows it. Tested 2026-12-25 in Chromium:
+Skribbl ✅ works; Gartic Phone ❌ refuses (`X-Frame-Options`); Codenames and
+JKLM load (still to be confirmed on a phone). Pasted links: unknown, so they open in a new tab.
+The game gets no microphone or camera from us.
+Before public launch: check each site's terms allow being embedded (#14).
 
 ## Files
 
@@ -33,7 +46,8 @@ Source: [caniuse: Document Picture-in-Picture](https://caniuse.com/mdn-api_docum
 | `src/voice/useFloatingWindow.ts` | Opens/closes the window, copies our CSS into it, shows a Vue component inside. |
 | `src/components/FloatingVoice.vue` | What the window shows. Uses the **same** voice connection as the main page, so Mute in either place is the same. |
 | `src/data/games.ts` | Each game's website (`url`), and `gameUrl()`: a table's pasted link, or its game's website. |
-| `src/pages/HomePage.vue` | `joinGame()`: window if supported, otherwise opens the game directly. Closes the window when you leave or switch tables. |
+| `src/components/GameInPage.vue` | Phones: the game inside our page, with the voice bar. |
+| `src/pages/HomePage.vue` | `joinGame()`: floating window if supported; otherwise the game inside our page, or a new tab if the game doesn't allow that. |
 
 ## Known limits
 

@@ -25,7 +25,8 @@ On narrow screens (under 760px) the left column moves on top.
 | `src/components/TableCard.vue` | One table: game, who started it, avatars with initials + empty seats, Sit down / Switch / Seated / Full. |
 | `src/components/StartTableDialog.vue` | Pop-up to pick a game or paste a link. Closes with ×, Esc, or a click outside. |
 | `src/data/games.ts` | Game choices for "Start a table" (with their links) and avatar colours. |
-| `src/components/FloatingVoice.vue` | The floating voice window while you play. |
+| `src/components/FloatingVoice.vue` | The floating voice window while you play (desktop). |
+| `src/components/GameInPage.vue` | The game inside our page, with a voice bar (phones). |
 
 ## How data flows
 
