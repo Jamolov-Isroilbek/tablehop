@@ -1,13 +1,20 @@
 /* Global styles: shared values (variables) + a few base rules.
    Each component styles itself in its own scoped style block and uses
-   these variables, so colours and spacing stay the same everywhere. */
+   these variables, so colours and spacing stay the same everywhere.
+   Colours follow the approved prototype. */
 
 :root {
   /* colours */
-  --color-bg: #ffffff;
-  --color-text: #18181b;
-  --color-muted: #52525b;
-  --color-primary: #2563eb;
+  --color-bg: #f6f5f2; /* page background (warm grey) */
+  --color-surface: #ffffff; /* cards, side column */
+  --color-text: #191919;
+  --color-muted: #5f5e5a;
+  --color-border: #e4e2dc;
+  --color-soft: #edebe6; /* quiet buttons, tags */
+  --color-primary: #2b59c3; /* main actions */
+  --color-primary-soft: #eef3ff;
+  --color-green: #1f9d55; /* voice on, talking */
+  --color-red: #c23b2e; /* leave, delete */
 
   /* spacing */
   --space-1: 4px;
@@ -18,7 +25,9 @@
   --space-8: 32px;
 
   /* shape and text */
-  --radius: 8px;
+  --radius: 12px;
+  /* System fonts: no font download, and no Google Fonts (which would send
+     visitors' IP addresses to Google, a known GDPR problem in Germany). */
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -34,4 +43,20 @@ body {
   font-family: var(--font);
   background: var(--color-bg);
   color: var(--color-text);
+}
+
+/* Buttons and inputs use the page font instead of the browser default. */
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
 }
