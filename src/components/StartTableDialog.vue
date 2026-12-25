@@ -1,14 +1,21 @@
 <script setup lang="ts">
 // "Start a table" pop-up: pick a game, or paste any game link.
-// Picking a game starts a real table (see api/tables.ts). Real game links: #14.
+// Picking a game or pasting a link starts a real table (see api/tables.ts).
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { gameChoices } from '../data/games'
+import { gameChoices, cleanLink, shortDomain } from '../data/games'
 
-const emit = defineEmits<{ close: []; start: [game: string] }>()
+const emit = defineEmits<{ close: []; start: [game: string, link?: string] }>()
 const link = ref('')
+const linkError = ref('')
 
+// A pasted link: the table is named after its domain, e.g. "skribbl.io".
 function startWithLink() {
-  if (link.value.trim()) emit('start', 'Your game link')
+  const url = cleanLink(link.value)
+  if (!url) {
+    linkError.value = 'Please paste a full game link, like https://skribbl.io'
+    return
+  }
+  emit('start', shortDomain(url), url)
 }
 
 // Close with the Escape key.
@@ -43,6 +50,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <input v-model="link" class="input" placeholder="Or paste any game link…" aria-label="Game link" />
         <button class="start">Start</button>
       </form>
+      <p v-if="linkError" class="error">{{ linkError }}</p>
     </div>
   </div>
 </template>
@@ -136,6 +144,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .desc {
   font-size: 12px;
   color: var(--color-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-red);
 }
 
 .link {

@@ -2,6 +2,10 @@
 
 Newest first. One entry per merged PR.
 
+## Pasted game links + avatars
+- A pasted game link is saved with the table; the table shows only its domain (e.g. **skribbl.io**) and Join game opens the full link. Only `https://` links.
+- Avatars show the same initials and colour everywhere (no more "YO" for You).
+
 ## Join game + floating voice window
 - "Join game" opens a small floating voice window (who's talking, Mute, Back to tables); its "Open game" button opens the game in a new tab. Two clicks, because browsers allow one pop-up per click.
 - Safari and phones: Join game opens the game directly.

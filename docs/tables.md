@@ -17,6 +17,9 @@ Delete:         browser ──DELETE /api/tables?id=…&key=hostKey──▶ ser
 ```
 
 - **Metadata** = a small text note stored on a LiveKit room. We store `{"game":"Skribbl","host":"Guest 12"}`.
+- **Pasted game link:** stored too, as `link`. Only `https://` links, up to 300 characters. The table is then named
+  after the link's domain (`https://www.skribbl.io/?x` → **skribbl.io**); the server works that name out itself.
+  Before public launch: allow only known game sites, so strangers can't post scam links.
 - **Empty tables disappear by themselves:** LiveKit closes a room 20 s after the last
   person leaves, or 60 s after it was created if nobody ever sat down.
 - **Max 6 seats:** set on the room, so LiveKit itself refuses a 7th person.

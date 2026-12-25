@@ -24,17 +24,17 @@ const myTable = ref<{ id: string; hostKey: string } | null>(null)
 const creating = ref(false)
 const actionError = ref('') // start/delete failed
 
-// The list we show. At my own table, use the live voice list (instant, and
-// marks me as "You") instead of the server list (up to 5 s old).
+// The list we show. At my own table, use the live voice list (instant)
+// instead of the server list (up to 5 s old).
 const shownTables = computed(() =>
   tablesApi.tables.value.map((t) =>
     t.id === currentTableId.value && voice.status.value === 'connected'
-      ? { ...t, people: voice.people.value.map((p) => (p.isMe ? 'You' : p.name)) }
+      ? { ...t, people: voice.people.value.map((p) => p.name) }
       : t,
   ),
 )
 const currentTable = computed(() => shownTables.value.find((t) => t.id === currentTableId.value) ?? null)
-const currentGameUrl = computed(() => (currentTable.value ? gameUrl(currentTable.value.game) : null))
+const currentGameUrl = computed(() => (currentTable.value ? gameUrl(currentTable.value) : null))
 
 // If my table is gone (deleted by its creator, or closed) and voice has
 // disconnected, I'm no longer seated.
@@ -83,11 +83,11 @@ async function leaveTable() {
   currentTableId.value = null
 }
 
-async function startTable(game: string) {
+async function startTable(game: string, link?: string) {
   creating.value = false
   actionError.value = ''
   try {
-    myTable.value = await tablesApi.create(game, myName)
+    myTable.value = await tablesApi.create(game, myName, link)
     await sitDown(myTable.value.id)
   } catch (e) {
     actionError.value = (e as Error).message

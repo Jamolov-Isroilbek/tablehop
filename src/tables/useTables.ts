@@ -7,6 +7,7 @@ export type Table = {
   id: string // also the LiveKit room name, e.g. "table-3f9a1c2e"
   game: string
   host: string // name of whoever started it
+  link?: string // pasted game link (then `game` is its short domain, e.g. "skribbl.io")
   people: string[] // names of people seated right now
   maxSeats: number
 }
@@ -33,11 +34,11 @@ export function useTables() {
   }
 
   // Start a table. Returns its id and the secret "host key" that lets only us delete it.
-  async function create(game: string, host: string): Promise<{ id: string; hostKey: string }> {
+  async function create(game: string, host: string, link?: string): Promise<{ id: string; hostKey: string }> {
     const res = await fetch('/api/tables', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ game, host }),
+      body: JSON.stringify({ game, host, link }),
     })
     const data = await res.json()
     if (!res.ok) throw new Error(data.error ?? 'Could not start the table')

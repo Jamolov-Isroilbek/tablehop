@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The left column: "your table". Not seated → invite to pick or start a
 // table. Seated → game, Join game, real voice people, Mute, Leave, Delete.
-import { personColors } from '../data/games'
+import { colorFor, initials } from '../data/people'
 import type { Table } from '../tables/useTables'
 import type { Person } from '../voice/useVoiceRoom'
 
@@ -63,10 +63,8 @@ const emit = defineEmits<{
       <button v-if="!canPlayAudio" class="btn primary" @click="emit('enableAudio')">Tap to enable sound</button>
 
       <ul class="people">
-        <li v-for="(p, i) in people" :key="p.id" class="person" :class="{ talking: p.isTalking }">
-          <span class="avatar" :style="{ background: personColors[i % personColors.length] }">
-            {{ p.name.charAt(0) }}
-          </span>
+        <li v-for="p in people" :key="p.id" class="person" :class="{ talking: p.isTalking }">
+          <span class="avatar" :style="{ background: colorFor(p.name) }">{{ initials(p.name) }}</span>
           <span class="name">{{ p.isMe ? 'You' : p.name }}</span>
           <span class="tag">{{ p.isMuted ? 'muted' : p.isTalking ? 'talking' : '' }}</span>
         </li>

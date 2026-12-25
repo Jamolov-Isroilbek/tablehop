@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // One table in the grid: game, who started it, seats, and a Sit down / Switch button.
 import { computed } from 'vue'
-import { personColors } from '../data/games'
+import { colorFor, initials } from '../data/people'
 import type { Table } from '../tables/useTables'
 
 const props = defineProps<{
@@ -11,7 +11,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ sit: [] }>()
 
-// Seated people (HomePage puts "You" in the list when I'm here), then empty seats.
+// Seated people, then empty seats.
 const seated = computed(() => props.table.people)
 const freeSeats = computed(() => Math.max(props.table.maxSeats - seated.value.length, 0))
 const isFull = computed(() => !props.isHere && freeSeats.value === 0)
@@ -21,11 +21,6 @@ const status = computed(() => {
   if (isFull.value) return 'Full'
   return freeSeats.value === 1 ? '1 seat free' : `${freeSeats.value} seats free`
 })
-// "Mira" → "MI", "Quiet Otter" → "QO"
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/)
-  return (parts.length > 1 ? parts[0]![0]! + parts[1]![0]! : name.slice(0, 2)).toUpperCase()
-}
 
 const buttonLabel = computed(() => {
   if (props.isHere) return 'Seated'
@@ -47,7 +42,7 @@ const buttonLabel = computed(() => {
         :key="`${i}-${name}`"
         class="seat"
         :title="name"
-        :style="{ background: personColors[i % personColors.length] }"
+        :style="{ background: colorFor(name) }"
         >{{ initials(name) }}</span
       >
       <span v-for="n in freeSeats" :key="`free-${n}`" class="seat free" />
