@@ -14,6 +14,8 @@ defineProps<{
   voiceError: string
   muted: boolean
   canPlayAudio: boolean
+  gameUrl: string | null // the game's website, if we know it
+  floatingSupported: boolean // this browser can show the floating voice window
 }>()
 const emit = defineEmits<{
   create: []
@@ -21,6 +23,7 @@ const emit = defineEmits<{
   leave: []
   deleteTable: []
   enableAudio: []
+  joinGame: []
 }>()
 </script>
 
@@ -49,9 +52,12 @@ const emit = defineEmits<{
         <p class="meta">Started by {{ isHost ? 'you' : table.host }}</p>
       </div>
 
-      <!-- Opening the game + floating window comes in #10. -->
-      <button class="btn primary big" disabled>Join game</button>
-      <p class="hint">Opens {{ table.game }} in a new tab (coming soon).</p>
+      <button class="btn primary big" :disabled="!gameUrl" @click="emit('joinGame')">Join game</button>
+      <p v-if="!gameUrl" class="hint">No link for this game yet (#14).</p>
+      <p v-else-if="floatingSupported" class="hint">
+        Opens a small voice window. Click "Open game" in it to start playing.
+      </p>
+      <p v-else class="hint">Opens {{ table.game }} in a new tab. Voice keeps running in this tab.</p>
 
       <p v-if="voiceError" class="error">{{ voiceError }}</p>
       <button v-if="!canPlayAudio" class="btn primary" @click="emit('enableAudio')">Tap to enable sound</button>

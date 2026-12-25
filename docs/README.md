@@ -12,6 +12,7 @@ matches the code.
 | [layout.md](layout.md) | The screen: which component shows what, how data flows |
 | [voice.md](voice.md) | How voice works: tickets, LiveKit, testing |
 | [tables.md](tables.md) | How tables are started, listed and deleted (no database) |
+| [floating-window.md](floating-window.md) | Join game and the floating voice window (why two clicks) |
 | [changelog.md](changelog.md) | One short entry per merged pull request |
 
 New topics (voice, tables, moderation, legal pages…) get their own file when

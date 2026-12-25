@@ -6,11 +6,15 @@ import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import YourTablePanel from '../components/YourTablePanel.vue'
 import TablesGrid from '../components/TablesGrid.vue'
 import StartTableDialog from '../components/StartTableDialog.vue'
+import FloatingVoice from '../components/FloatingVoice.vue'
+import { gameUrl } from '../data/games'
 import { useTables } from '../tables/useTables'
 import { useVoiceRoom } from '../voice/useVoiceRoom'
+import { useFloatingWindow } from '../voice/useFloatingWindow'
 
 const voice = useVoiceRoom()
 const tablesApi = useTables()
+const floating = useFloatingWindow()
 const myName = `Guest ${Math.floor(Math.random() * 1000)}` // real names: #5
 
 const currentTableId = ref<string | null>(null)
@@ -30,6 +34,7 @@ const shownTables = computed(() =>
   ),
 )
 const currentTable = computed(() => shownTables.value.find((t) => t.id === currentTableId.value) ?? null)
+const currentGameUrl = computed(() => (currentTable.value ? gameUrl(currentTable.value.game) : null))
 
 // If my table is gone (deleted by its creator, or closed) and voice has
 // disconnected, I'm no longer seated.
@@ -37,16 +42,43 @@ watch([tablesApi.tables, voice.status], () => {
   const id = currentTableId.value
   if (id && voice.status.value === 'idle' && !tablesApi.tables.value.some((t) => t.id === id)) {
     currentTableId.value = null
+    floating.close()
   }
 })
 
+// Join game, click 1. With a floating window: open it (its "Open game"
+// button is click 2). Without (Safari, phones): just open the game.
+async function joinGame() {
+  const url = currentGameUrl.value
+  if (!url || !currentTable.value) return
+  if (!floating.supported) {
+    window.open(url, '_blank')
+    return
+  }
+  try {
+    await floating.open(FloatingVoice, {
+      game: currentTable.value.game,
+      voice,
+      onOpenGame: () => window.open(url, '_blank'),
+      onBack: () => {
+        window.focus() // some browsers ignore this; then switch tabs by hand
+        floating.close()
+      },
+    })
+  } catch {
+    window.open(url, '_blank') // the browser refused the window: open the game at least
+  }
+}
+
 async function sitDown(tableId: string) {
+  floating.close() // a new table means a new game
   await voice.leave() // leave the old table first (Switch)
   currentTableId.value = tableId
   await voice.join(tableId, myName)
 }
 
 async function leaveTable() {
+  floating.close()
   await voice.leave()
   currentTableId.value = null
 }
@@ -74,7 +106,10 @@ async function deleteMyTable() {
   }
 }
 
-onBeforeUnmount(voice.leave)
+onBeforeUnmount(() => {
+  floating.close()
+  void voice.leave()
+})
 </script>
 
 <template>
@@ -89,11 +124,14 @@ onBeforeUnmount(voice.leave)
       :voice-error="voice.error.value"
       :muted="voice.muted.value"
       :can-play-audio="voice.canPlayAudio.value"
+      :game-url="currentGameUrl"
+      :floating-supported="floating.supported"
       @create="creating = true"
       @toggle-mute="voice.toggleMute"
       @leave="leaveTable"
       @delete-table="deleteMyTable"
       @enable-audio="voice.enableAudio"
+      @join-game="joinGame"
     />
     <TablesGrid
       class="main"

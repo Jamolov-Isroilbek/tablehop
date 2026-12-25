@@ -2,6 +2,11 @@
 
 Newest first. One entry per merged PR.
 
+## Join game + floating voice window
+- "Join game" opens a small floating voice window (who's talking, Mute, Back to tables); its "Open game" button opens the game in a new tab. Two clicks, because browsers allow one pop-up per click.
+- Safari and phones: Join game opens the game directly.
+- Each game in the list now has its website link.
+
 ## Real tables
 - Tables are real now: "Start a table" creates one, everyone sees it within 5 s, and it disappears when empty or when its creator deletes it.
 - New `api/tables.ts` (list, start, delete) and `src/tables/useTables.ts`. No database: a table is a LiveKit room.
