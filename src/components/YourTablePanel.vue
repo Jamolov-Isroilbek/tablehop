@@ -16,6 +16,7 @@ defineProps<{
   canPlayAudio: boolean
   gameUrl: string | null // the game's website, if we know it
   floatingSupported: boolean // this browser can show the floating voice window
+  canEmbed: boolean // the game can be shown inside our page
 }>()
 const emit = defineEmits<{
   create: []
@@ -57,7 +58,10 @@ const emit = defineEmits<{
       <p v-else-if="floatingSupported" class="hint">
         Opens a small voice window. Click "Open game" in it to start playing.
       </p>
-      <p v-else class="hint">Opens {{ table.game }} in a new tab. Voice keeps running in this tab.</p>
+      <p v-else-if="canEmbed" class="hint">Opens {{ table.game }} right here, with voice on top.</p>
+      <p v-else class="hint">
+        Opens {{ table.game }} in a new tab. On phones, voice may pause while you're in that tab.
+      </p>
 
       <p v-if="voiceError" class="error">{{ voiceError }}</p>
       <button v-if="!canPlayAudio" class="btn primary" @click="emit('enableAudio')">Tap to enable sound</button>
