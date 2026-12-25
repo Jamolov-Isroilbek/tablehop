@@ -11,10 +11,11 @@ rarely touch.
 | ★ `src/main.ts` | The start point. Creates the Vue app from `App.vue`, loads the styles, and puts the app into `<div id="app">`. |
 | ★ `src/App.vue` | The root component: the top of the tree of components. Right now it just shows the home page. |
 | ★ `src/pages/HomePage.vue` | The main screen. Holds the state (see [layout.md](layout.md)). |
-| ★ `src/components/*.vue` | The pieces of the screen: left column, table grid, table card, start dialog (see [layout.md](layout.md)). |
-| `src/data/games.ts` | Game choices and avatar colours. |
+| ★ `src/components/*.vue` | The pieces of the screen: left column, table grid, table card, start dialog, floating voice window (see [layout.md](layout.md)). |
+| `src/data/games.ts` | Game choices, their links, and avatar colours. |
 | ★ `src/tables/useTables.ts` | The live table list, used by `HomePage.vue` (see [tables.md](tables.md)). |
 | ★ `src/voice/useVoiceRoom.ts` | Voice logic, used by `HomePage.vue` (see [voice.md](voice.md)). |
+| ★ `src/voice/useFloatingWindow.ts` | The floating voice window (see [floating-window.md](floating-window.md)). |
 
 ## Server code
 
