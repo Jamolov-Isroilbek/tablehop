@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // "Start a table" pop-up: pick a game, or paste any game link.
-// For now it only creates a local, pretend table (real tables come in #7).
+// Picking a game starts a real table (see api/tables.ts). Real game links: #14.
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { gameChoices } from '../data/fakeTables'
+import { gameChoices } from '../data/games'
 
 const emit = defineEmits<{ close: []; start: [game: string] }>()
 const link = ref('')

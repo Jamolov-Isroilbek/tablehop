@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The left column: "your table". Not seated → invite to pick or start a
 // table. Seated → game, Join game, real voice people, Mute, Leave, Delete.
-import { personColors, type Table } from '../data/fakeTables'
+import { personColors } from '../data/games'
+import type { Table } from '../tables/useTables'
 import type { Person } from '../voice/useVoiceRoom'
 
 defineProps<{
@@ -45,7 +46,7 @@ const emit = defineEmits<{
       </p>
       <div>
         <h2 class="game">{{ table.game }}</h2>
-        <p class="meta">{{ table.vibe }} · started by {{ isHost ? 'you' : table.host }}</p>
+        <p class="meta">Started by {{ isHost ? 'you' : table.host }}</p>
       </div>
 
       <!-- Opening the game + floating window comes in #10. -->

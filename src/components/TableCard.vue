@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// One table in the grid: game, vibe, seat dots, and a Sit down / Switch button.
+// One table in the grid: game, who started it, seats, and a Sit down / Switch button.
 import { computed } from 'vue'
-import { personColors, type Table } from '../data/fakeTables'
+import { personColors } from '../data/games'
+import type { Table } from '../tables/useTables'
 
 const props = defineProps<{
   table: Table
@@ -10,8 +11,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ sit: [] }>()
 
-// Seated people incl. me (if I'm here), then empty seats.
-const seated = computed(() => (props.isHere ? ['You', ...props.table.people] : props.table.people))
+// Seated people (HomePage puts "You" in the list when I'm here), then empty seats.
+const seated = computed(() => props.table.people)
 const freeSeats = computed(() => Math.max(props.table.maxSeats - seated.value.length, 0))
 const isFull = computed(() => !props.isHere && freeSeats.value === 0)
 
@@ -37,13 +38,13 @@ const buttonLabel = computed(() => {
   <article class="card" :class="{ here: isHere }">
     <div class="top">
       <span class="game">{{ table.game }}</span>
-      <span class="vibe">{{ table.vibe }}</span>
+      <span class="host">by {{ table.host }}</span>
     </div>
 
     <div class="seats" :aria-label="`${seated.length} of ${table.maxSeats} seats taken`">
       <span
         v-for="(name, i) in seated"
-        :key="name"
+        :key="`${i}-${name}`"
         class="seat"
         :title="name"
         :style="{ background: personColors[i % personColors.length] }"
@@ -93,7 +94,7 @@ const buttonLabel = computed(() => {
   font-weight: 600;
 }
 
-.vibe,
+.host,
 .status {
   font-size: 14px;
   color: var(--color-muted);
